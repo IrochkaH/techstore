@@ -1,0 +1,11 @@
+fastapi
+uvicorn[standard]
+sqlalchemy
+psycopg2-binary
+jinja2
+python-multipart
+
+# --- Новые зависимости для Auth ---
+passlib[bcrypt]          # хеширование паролей
+python-jose[cryptography] # JWT
+email-validator          # валидация EmailStr в pydantic

@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@300;400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <title>TechStore</title>
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --bg:        #0a0a0f;
+            --surface:   #111118;
+            --card:      #16161f;
+            --border:    #ffffff0f;
+            --border-h:  #ffffff1a;
+            --gold:      #c9a84c;
+            --gold-dim:  #c9a84c44;
+            --gold-glow: #c9a84c18;
+            --text:      #e8e8f0;
+            --muted:     #6b6b7e;
+            --danger:    #e05c7a;
+            --success:   #4caf82;
+            --radius:    12px;
+            --radius-lg: 20px;
+        }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+            font-weight: 300;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background:
+                radial-gradient(ellipse 60% 40% at 15% 5%, #c9a84c08 0%, transparent 55%),
+                radial-gradient(ellipse 40% 50% at 85% 85%, #6b4fc808 0%, transparent 55%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .wrap { max-width: 1180px; margin: 0 auto; padding: 0 2rem; position: relative; z-index: 1; }
+
+        /* NAV */
+        nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1.4rem 2rem;
+            border-bottom: 1px solid var(--border);
+            backdrop-filter: blur(20px);
+            position: sticky; top: 0; z-index: 100;
+            background: #0a0a0fcc;
+        }
+        .logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--gold);
+            text-decoration: none;
+        }
+        .logo span { color: var(--text); font-weight: 400; }
+        .nav-right { display: flex; align-items: center; gap: 1.2rem; }
+        #user-label { font-size: .8rem; font-family: 'JetBrains Mono', monospace; color: var(--gold); }
+        .nav-link {
+            font-size: .82rem; color: var(--muted); text-decoration: none;
+            border: 1px solid var(--border); padding: .35rem .9rem; border-radius: 8px;
+            transition: all .2s;
+        }
+        .nav-link:hover { color: var(--gold); border-color: var(--gold-dim); }
+
+        /* HERO */
+        .hero { padding: 3.5rem 0 2rem; text-align: center; animation: fadeUp .5s ease both; }
+        .hero-tag {
+            display: inline-block; font-family: 'JetBrains Mono', monospace;
+            font-size: .7rem; color: var(--gold); border: 1px solid var(--gold-dim);
+            padding: .28rem .85rem; border-radius: 99px; margin-bottom: 1.2rem; letter-spacing: .1em;
+        }
+        .hero h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(2.2rem, 5vw, 3.6rem);
+            font-weight: 700; line-height: 1.1;
+            background: linear-gradient(135deg, #e8e8f0 30%, #c9a84c 100%);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            margin-bottom: .8rem;
+        }
+        .hero p { color: var(--muted); font-size: .95rem; max-width: 440px; margin: 0 auto; }
+
+        /* SECTION TITLE */
+        .section-title {
+            font-family: 'Playfair Display', serif; font-size: 1.3rem;
+            font-weight: 400; color: var(--text); margin-bottom: 1.25rem;
+            display: flex; align-items: center; gap: .7rem;
+        }
+        .section-title::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+        .stag {
+            font-family: 'JetBrains Mono', monospace; font-size: .62rem; color: var(--gold);
+            background: var(--gold-glow); border: 1px solid var(--gold-dim);
+            padding: .18rem .55rem; border-radius: 99px; letter-spacing: .08em;
+        }
+
+        /* CARDS */
+        .card {
+            background: var(--card); border: 1px solid var(--border);
+            border-radius: var(--radius-lg); padding: 1.75rem;
+            transition: border-color .3s, box-shadow .3s;
+        }
+        .card:hover { border-color: var(--border-h); box-shadow: 0 8px 40px #00000040; }
+        .card-hd {
+            font-size: .82rem; color: var(--muted); margin-bottom: 1.25rem;
+            padding-bottom: .9rem; border-bottom: 1px solid var(--border);
+            display: flex; align-items: center; gap: .5rem;
+        }
+        .card-hd svg { color: var(--gold); flex-shrink: 0; }
+
+        /* INPUTS */
+        input, select, textarea {
+            width: 100%; background: #0d0d14; border: 1px solid var(--border);
+            border-radius: var(--radius); color: var(--text);
+            font-family: 'DM Sans', sans-serif; font-size: .88rem; font-weight: 300;
+            padding: .7rem 1rem; margin-bottom: .7rem; outline: none;
+            transition: border-color .2s, box-shadow .2s; -webkit-appearance: none;
+        }
+        input::placeholder, textarea::placeholder { color: var(--muted); }
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--gold-dim); box-shadow: 0 0 0 3px var(--gold-glow);
+        }
+        select option { background: var(--card); }
+        textarea { resize: vertical; min-height: 76px; }
+
+        /* BUTTONS */
+        .btn {
+            display: inline-flex; align-items: center; justify-content: center; gap: .45rem;
+            padding: .7rem 1.4rem; border-radius: var(--radius);
+            font-family: 'DM Sans', sans-serif; font-size: .88rem; font-weight: 500;
+            cursor: pointer; border: none; transition: all .2s; width: 100%;
+        }
+        .btn-gold { background: linear-gradient(135deg, #c9a84c, #9e7530); color: #0a0a0f; }
+        .btn-gold:hover { opacity: .88; transform: translateY(-1px); box-shadow: 0 4px 18px #c9a84c28; }
+        .btn-outline { background: transparent; border: 1px solid var(--border-h); color: var(--text); }
+        .btn-outline:hover { border-color: var(--gold-dim); color: var(--gold); }
+        .btn-danger {
+            background: transparent; border: 1px solid #e05c7a28; color: var(--danger);
+            padding: .38rem .75rem; width: auto; font-size: .78rem;
+        }
+        .btn-danger:hover { background: #e05c7a12; }
+
+        /* AUTH ACCORDION */
+        .auth-toggle {
+            width: 100%; background: var(--card); border: 1px solid var(--border);
+            border-radius: var(--radius-lg); color: var(--text);
+            font-family: 'DM Sans', sans-serif; font-size: .92rem;
+            padding: 1rem 1.4rem; cursor: pointer;
+            display: flex; align-items: center; justify-content: space-between;
+            transition: border-color .2s;
+        }
+        .auth-toggle:hover { border-color: var(--gold-dim); }
+        .auth-toggle.open { border-radius: var(--radius-lg) var(--radius-lg) 0 0; border-bottom-color: transparent; }
+        .chevron { transition: transform .3s; color: var(--muted); }
+        .auth-toggle.open .chevron { transform: rotate(180deg); }
+
+        .auth-body {
+            display: none; background: var(--card); border: 1px solid var(--border);
+            border-top: none; border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+            padding: 1.4rem; margin-bottom: 2rem;
+        }
+        .auth-body.open { display: block; }
+        .auth-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.4rem; }
+        @media (max-width: 600px) { .auth-grid { grid-template-columns: 1fr; } }
+
+        /* GRIDS */
+        .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1.4rem; margin-bottom: 2rem; }
+        @media (max-width: 600px) { .two-col { grid-template-columns: 1fr; } }
+        .input-row { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+
+        /* TABLE */
+        .table-wrap { border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; }
+        table { width: 100%; border-collapse: collapse; }
+        thead { background: #0d0d14; }
+        th {
+            padding: .85rem 1.2rem; font-family: 'JetBrains Mono', monospace; font-size: .67rem;
+            letter-spacing: .1em; color: var(--muted); text-align: left; font-weight: 400;
+            text-transform: uppercase; border-bottom: 1px solid var(--border);
+        }
+        td { padding: .85rem 1.2rem; font-size: .88rem; border-bottom: 1px solid var(--border); vertical-align: middle; }
+        tr:last-child td { border-bottom: none; }
+        tbody tr { transition: background .15s; }
+        tbody tr:hover { background: #ffffff03; }
+
+        .cat-pill {
+            display: inline-block; background: var(--gold-glow); border: 1px solid var(--gold-dim);
+            color: var(--gold); font-family: 'JetBrains Mono', monospace;
+            font-size: .67rem; padding: .18rem .55rem; border-radius: 99px;
+        }
+        .price { font-family: 'JetBrains Mono', monospace; color: var(--gold); font-size: .9rem; }
+        .stock-num { font-family: 'JetBrains Mono', monospace; font-size: .82rem; color: var(--muted); }
+        .id-num { font-family: 'JetBrains Mono', monospace; color: var(--muted); font-size: .72rem; }
+
+        /* NOTIFICATIONS */
+        .notify {
+            font-size: .8rem; margin-top: .5rem; padding: .45rem .7rem;
+            border-radius: 8px; display: none;
+        }
+        .notify.show { display: block; }
+        .notify.ok  { background: #4caf8212; border: 1px solid #4caf8228; color: var(--success); }
+        .notify.err { background: #e05c7a12; border: 1px solid #e05c7a28; color: var(--danger); }
+
+        .token-box {
+            font-family: 'JetBrains Mono', monospace; font-size: .68rem; color: var(--muted);
+            background: #0d0d14; border: 1px solid var(--border); border-radius: 8px;
+            padding: .55rem .7rem; margin-top: .7rem; word-break: break-all; display: none;
+        }
+
+        .badge { display: inline-block; font-family: 'JetBrains Mono', monospace; font-size: .63rem; padding: .18rem .45rem; border-radius: 4px; }
+        .b-admin  { background: #e05c7a18; border: 1px solid #e05c7a38; color: var(--danger); }
+        .b-client { background: var(--gold-glow); border: 1px solid var(--gold-dim); color: var(--gold); }
+
+        /* ANIMATIONS */
+        @keyframes fadeUp { from { opacity:0; transform:translateY(14px); } to { opacity:1; transform:translateY(0); } }
+        .auth-section     { animation: fadeUp .5s .08s ease both; }
+        .forms-section    { animation: fadeUp .5s .16s ease both; }
+        .products-section { animation: fadeUp .5s .24s ease both; }
+        section { margin-bottom: 2.5rem; }
+
+        .empty-row td { text-align: center; color: var(--muted); padding: 3rem; font-size: .88rem; }
+    </style>
+</head>
+<body>
+
+<nav>
+    <a class="logo" href="/">Tech<span>Store</span></a>
+    <div class="nav-right">
+        <span id="user-label"></span>
+        <button class="nav-link" id="logout-btn" onclick="logout()" style="display:none;cursor:pointer;background:transparent;color:var(--danger);border-color:#e05c7a28">Выйти</button>
+        <a href="/docs" class="nav-link">API Docs ↗</a>
+    </div>
+</nav>
+
+<div class="wrap">
+
+    <div class="hero">
+        <div class="hero-tag">⚡ Admin Console v2.0</div>
+        <h1>TechStore Dashboard</h1>
+        <p>Управление товарами, категориями и пользователями</p>
+    </div>
+
+    <!-- AUTH -->
+    <section class="auth-section">
+        <button class="auth-toggle" id="authToggle" onclick="toggleAuth()">
+            <span style="display:flex;align-items:center;gap:.55rem">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#c9a84c" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                Вход / Регистрация
+            </span>
+            <svg class="chevron" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+
+        <div class="auth-body" id="authBody">
+            <div class="auth-grid">
+                <div>
+                    <div class="card-hd">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" x2="19" y1="8" y2="14"/><line x1="22" x2="16" y1="11" y2="11"/></svg>
+                        Регистрация
+                    </div>
+                    <input id="reg-email"    type="email"    placeholder="Email">
+                    <input id="reg-username" type="text"     placeholder="Username">
+                    <input id="reg-password" type="password" placeholder="Пароль (мин. 6 символов)">
+                    <button class="btn btn-outline" onclick="register()">Создать аккаунт</button>
+                    <div class="notify" id="reg-result"></div>
+                </div>
+                <div>
+                    <div class="card-hd">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+                        Вход
+                    </div>
+                    <input id="login-email"    type="email"    placeholder="Email">
+                    <input id="login-password" type="password" placeholder="Пароль">
+                    <button class="btn btn-gold" onclick="loginUser()">Войти</button>
+                    <div class="notify" id="login-result"></div>
+                    <div class="token-box" id="token-display"></div>
+                    <button class="btn btn-outline" id="me-btn" onclick="getMe()" style="display:none;margin-top:.7rem">Мой профиль</button>
+                    <div class="notify" id="me-result"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FORMS -->
+    {% if is_admin %}
+    <section class="forms-section">
+        <div class="section-title">
+            Управление каталогом <span class="stag">ADMIN</span>
+        </div>
+        <div class="two-col">
+            <div class="card">
+                <div class="card-hd">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+                    Новый товар
+                </div>
+                <form action="/gui/products/add" method="post">
+                    <input type="text" name="name" placeholder="Название товара" required>
+                    <div class="input-row">
+                        <input type="number" step="0.01" name="price" placeholder="Цена $" required>
+                        <input type="number" name="stock" placeholder="Кол-во" required>
+                    </div>
+                    <select name="category_id" required>
+                        <option value="" disabled selected>Категория...</option>
+                        {% for cat in categories %}
+                        <option value="{{ cat.id }}">{{ cat.name }}</option>
+                        {% endfor %}
+                    </select>
+                    <button type="submit" class="btn btn-gold">Добавить товар</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <div class="card-hd">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+                    Новая категория
+                </div>
+                <form action="/gui/categories/add" method="post">
+                    <input type="text" name="name" placeholder="Название категории" required>
+                    <textarea name="description" placeholder="Описание (опционально)"></textarea>
+                    <button type="submit" class="btn btn-outline">Создать категорию</button>
+                </form>
+            </div>
+        </div>
+    </section>
+    {% else %}
+    <section class="forms-section" style="animation: fadeUp .5s .16s ease both">
+        <div style="background:var(--card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.5rem 2rem;color:var(--muted);font-size:.9rem;display:flex;align-items:center;gap:.6rem">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#c9a84c" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            Управление каталогом доступно только администраторам.
+        </div>
+    </section>
+    {% endif %}
+
+    <!-- TABLE -->
+    <section class="products-section">
+        <div class="section-title">
+            Актуальные товары <span class="stag">{{ products|length }} позиций</span>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th><th>Товар</th><th>Категория</th>
+                        <th>Цена</th><th>Склад</th><th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for product in products %}
+                    <tr>
+                        <td><span class="id-num">{{ product.id }}</span></td>
+                        <td style="font-weight:500">{{ product.name }}</td>
+                        <td><span class="cat-pill">{{ product.category.name }}</span></td>
+                        <td><span class="price">${{ product.price }}</span></td>
+                        <td><span class="stock-num">{{ product.stock }} шт.</span></td>
+                        <td>
+                            <form action="/gui/products/delete/{{ product.id }}" method="post" style="margin:0">
+                                <button type="submit" class="btn btn-danger">
+                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                                    Удалить
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                    {% if products|length == 0 %}
+                    <tr class="empty-row"><td colspan="6">Товаров нет. Добавьте первый выше ↑</td></tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+</div>
+
+<script>
+    let TOKEN = localStorage.getItem("ts_token") || "";
+    if (TOKEN) showTokenUI(TOKEN);
+
+    function toggleAuth() {
+        document.getElementById("authToggle").classList.toggle("open");
+        document.getElementById("authBody").classList.toggle("open");
+    }
+
+    function notify(id, msg, type) {
+        const el = document.getElementById(id);
+        el.textContent = msg;
+        el.className = `notify ${type} show`;
+    }
+
+    async function register() {
+        const res = await fetch("/auth/register", {
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                email:    document.getElementById("reg-email").value,
+                username: document.getElementById("reg-username").value,
+                password: document.getElementById("reg-password").value,
+            })
+        });
+        const d = await res.json();
+        res.ok ? notify("reg-result", `✓ Зарегистрирован: ${d.username}`, "ok")
+               : notify("reg-result", `✗ ${d.detail}`, "err");
+    }
+
+    async function loginUser() {
+        const res = await fetch("/auth/login", {
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                email:    document.getElementById("login-email").value,
+                password: document.getElementById("login-password").value,
+            })
+        });
+        const d = await res.json();
+        if (res.ok) {
+            TOKEN = d.access_token;
+            localStorage.setItem("ts_token", TOKEN);
+            showTokenUI(TOKEN);
+            notify("login-result", "✓ Вход выполнен успешно", "ok");
+        } else {
+            notify("login-result", `✗ ${d.detail}`, "err");
+        }
+    }
+
+    function showTokenUI(token) {
+        const box = document.getElementById("token-display");
+        box.style.display = "block";
+        box.textContent = token.slice(0, 50) + "...";
+        document.getElementById("me-btn").style.display = "flex";
+        document.getElementById("user-label").textContent = "● авторизован";
+        document.getElementById("logout-btn").style.display = "inline-flex";
+    }
+
+    function logout() {
+        TOKEN = "";
+        localStorage.removeItem("ts_token");
+        // Удаляем cookie через сервер
+        fetch("/auth/logout", { method: "POST" });
+        document.getElementById("user-label").textContent = "";
+        document.getElementById("logout-btn").style.display = "none";
+        document.getElementById("me-btn").style.display = "none";
+        document.getElementById("token-display").style.display = "none";
+        ["login-result", "me-result", "reg-result"].forEach(id => {
+            document.getElementById(id).className = "notify";
+        });
+        notify("login-result", "✓ Вы вышли из аккаунта", "ok");
+        if (!document.getElementById("authBody").classList.contains("open")) toggleAuth();
+    }
+
+    async function getMe() {
+        const res = await fetch("/auth/me", { headers: { "Authorization": "Bearer " + TOKEN } });
+        const d = await res.json();
+        if (res.ok) {
+            const b = d.role === "admin" ? "b-admin" : "b-client";
+            document.getElementById("me-result").innerHTML =
+                `✓ ${d.username} &lt;${d.email}&gt; <span class="badge ${b}">${d.role}</span>`;
+            document.getElementById("me-result").className = "notify ok show";
+            document.getElementById("user-label").innerHTML =
+                `${d.username} <span class="badge ${b}">${d.role}</span>`;
+        } else {
+            notify("me-result", `✗ ${d.detail}`, "err");
+        }
+    }
+</script>
+</body>
+</html>
